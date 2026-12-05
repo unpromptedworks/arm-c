@@ -327,3 +327,15 @@ ol.docket .dt p { max-width: 44em; }
 }
 .wout .v { white-space: nowrap; }
 @media (max-width: 720px) { .ticks.keep0 span:nth-child(4) { display: inline; } }
+.stepper { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+.stepper .now { font: 700 28px/1 var(--mono); color: var(--pen); }
+.stepper .sum { display: block; font-size: 15px; margin-top: 6px; }
+.stops { display: flex; flex-wrap: wrap; gap: 6px; }
+.stops button { padding: 8px 9px; font-family: var(--mono); letter-spacing: 0; }
+.stops button[aria-pressed="true"] { background: var(--pen); border-color: var(--pen); color: var(--paper); }
+button:disabled { opacity: 0.35; cursor: default; }
+button:disabled:hover { background: var(--paper); }
+.flag { font: 700 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border: 1px solid var(--hair); padding: 3px 5px 2px; margin-left: 6px; white-space: nowrap; }
+.flag:empty { display: none; }
+.flag.on { color: var(--pen); border-color: var(--pen); }
+@media (max-width: 720px) { .stepper { grid-template-columns: 1fr 1fr; } .stepper .mid { grid-column: 1 / -1; grid-row: 1; } }
