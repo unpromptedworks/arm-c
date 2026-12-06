@@ -35,21 +35,25 @@
     </section>
 
     <section class="box">
-      <span class="no"><b>3</b>The window in force, by year</span>
+      <span class="no"><b>3</b>The window in force, entry by entry</span>
       <div class="controls">
-        <div class="control">
-          <label for="year"><span>Year</span><output id="yearOut" for="year">—</output></label>
-          <input id="year" type="range" min="1929" max="2026" step="1" value="1962">
+        <div class="stepper">
+          <button type="button" id="prev" aria-label="Earlier entry">&larr; Earlier</button>
+          <div class="mid" aria-live="polite"><output class="now" id="yearOut">—</output><span class="sum" id="yearSum"></span></div>
+          <button type="button" id="next" aria-label="Later entry">Later &rarr;</button>
         </div>
-        <div class="control check">
-          <label><input id="worn" type="checkbox"> <span>The test cab&rsquo;s tires are worn (half the tread gone)</span></label>
-        </div>
-        <div class="buttons">
+        <div class="stops" role="group" aria-label="Docket entries">
           <button type="button" data-y="1929">1929</button>
+          <button type="button" data-y="1930">1930</button>
+          <button type="button" data-y="1955">1955</button>
+          <button type="button" data-y="1962">1962</button>
           <button type="button" data-y="1963">1963</button>
           <button type="button" data-y="1964">1964</button>
           <button type="button" data-y="1965">1965</button>
           <button type="button" data-y="2017">2017</button>
+        </div>
+        <div class="control check">
+          <label><input id="worn" type="checkbox"> <span>The test cab&rsquo;s tires are worn (about half their useful life used)</span></label>
         </div>
       </div>
 
@@ -61,24 +65,24 @@
       </div>
 
       <div class="wrow">
-        <div class="wlab"><a href="/taximeter/">Taximeter</a> · <span class="small">distance on a road test</span></div>
+        <div class="wlab"><a href="/taximeter/">Taximeter</a> · <span class="small">distance on a road test</span><span class="flag" id="taxiFlag"></span></div>
         <div class="track"><div class="nom"></div><div class="win" id="taxiWin"></div></div>
         <div class="wnote small" id="taxiNote">—</div>
         <div class="wout"><span class="v pen" id="taxiV">—</span><span class="small" id="taxiW">—</span></div>
       </div>
       <div class="wrow">
-        <div class="wlab">Odometer on a rented car · <span class="small">distance; the renter pays by the mile</span></div>
+        <div class="wlab">Odometer on a rented car · <span class="small">distance; the renter pays by the mile</span><span class="flag" id="odoFlag"></span></div>
         <div class="track"><div class="nom"></div><div class="win" id="odoWin"></div></div>
         <div class="wnote small" id="odoNote">—</div>
         <div class="wout"><span class="v pen" id="odoV">—</span><span class="small" id="odoW">—</span></div>
       </div>
       <div class="wrow">
-        <div class="wlab">Ride-hail app · <span class="small">distance from a phone&rsquo;s location data</span></div>
+        <div class="wlab">Ride-hail app · <span class="small">distance from a phone&rsquo;s location data</span><span class="flag" id="appFlag"></span></div>
         <div class="track"><div class="nom"></div><div class="win" id="appWin"></div></div>
         <div class="wnote small" id="appNote">—</div>
         <div class="wout"><span class="v pen" id="appV">—</span><span class="small" id="appW">—</span></div>
       </div>
-      <p class="why">Grey band: the distance tolerance in force that year, in percent of the interval under test, as printed in the handbook or adopted by the Conference (box&nbsp;4). Red ends: its edges. Left out: the extra 100&nbsp;ft a taximeter is allowed when the test includes the first fare interval, and the time tolerances. In 1929 the handbook calls the cab&rsquo;s side &ldquo;deficiency&rdquo;: its definitions make &ldquo;tolerance in deficiency&rdquo; the allowable error &ldquo;in the direction of overregistration&rdquo;.</p>
+      <p class="why">Each stop is a dated entry in the docket (box&nbsp;4), which is highlighted there as you step. The tag on each row says whether that entry changed the rule. Grey band: the distance tolerance in force after the entry, in percent of the interval under test, as printed in the handbook or adopted by the Conference (box&nbsp;4). Red ends: its edges. Left out: the extra 100&nbsp;ft a taximeter is allowed when the test includes the first fare interval, and the time tolerances. In 1929 the handbook calls the cab&rsquo;s side &ldquo;deficiency&rdquo;: its definitions make &ldquo;tolerance in deficiency&rdquo; the allowable error &ldquo;in the direction of overregistration&rdquo;.</p>
     </section>
 
     <section class="box">
@@ -87,29 +91,36 @@
         <li data-y="1929">
           <div class="dd"><b>1929</b><span>Bureau of Standards, Handbook M85</span></div>
           <div class="dt">
-            <p>The taximeter code adopted by the Conference, as printed: on wheel and road tests, &ldquo;no tolerance in deficiency and a tolerance in excess, of 4 per cent of the interval under test&rdquo;, with one exception: &ldquo;if the vehicle tires are obviously worn, a tolerance in deficiency, of 1 per cent shall be allowed.&rdquo;</p>
-            <p class="small">So the meter may not overcharge at all on new tires. The 1% is for wear, which shrinks a tire and makes every meter driven by it read high. Who first proposed these numbers is not in this handbook; it cites the Conference reports of the 1920s, not read here (box&nbsp;6).</p>
+            <p>The taximeter code adopted by the Conference, as printed: on wheel and road tests, &ldquo;no tolerance in deficiency and a tolerance in excess, of 4 per cent of the interval under test&rdquo;, with one exception: &ldquo;on a road test if the vehicle tires are obviously worn, a tolerance in deficiency, of 1 per cent shall be allowed.&rdquo;</p>
+            <p class="small">So the meter may not overcharge at all unless the tires are worn, and then only on a road test, not with the cab jacked up on a wheel test. The 1% is for wear, which shrinks a tire and makes every meter driven by it read high. Who first proposed these numbers is not in this handbook; it cites the Conference reports of the 1920s, not read here (box&nbsp;6).</p>
+          </div>
+        </li>
+        <li data-y="1930">
+          <div class="dd"><b>1930</b><span>Conference; reported in 1962 and 1963</span></div>
+          <div class="dt">
+            <p>The Conference adopts a code for odometers, the meters on cars hired by the mile. Its tolerance, the executive secretary says in 1962, &ldquo;is identical with the tolerances provided for taximeters&rdquo;, and &ldquo;remains unchanged today&rdquo;.</p>
+            <p class="small">The 1930 report is not read here; the date and the window are as the 1962 and 1963 reports give them (box&nbsp;8, sources 4 and 5).</p>
           </div>
         </li>
         <li data-y="1955">
           <div class="dd"><b>1955</b><span>40th Conference</span></div>
           <div class="dt">
-            <p>The Conference&rsquo;s executive secretary, an official of the Bureau, explains how an inspector applies the exception: the inspector measures the tread, and &ldquo;if less than one-half of the tread remains on the rear tires of the taxicab, a special tolerance on overregistration is applicable.&rdquo; That year&rsquo;s Handbook&nbsp;44 writes the half-life test into the code (N.3).</p>
+            <p>The Conference&rsquo;s executive secretary, an official of the Bureau, explains how an inspector applies the exception: the inspector measures the tread, and &ldquo;if less than one-half of the tread remains on the rear tires of the taxicab, a special tolerance on overregistration is applicable.&rdquo; That year&rsquo;s Handbook&nbsp;44 puts a definition into the code instead of the inspector&rsquo;s eye: a tire is &ldquo;worn&rdquo; once its tread wear equals &ldquo;approximately one-half the normal useful life of the tire&rdquo;, normally &ldquo;at least 10,000 miles&rdquo; (N.3). The 1% still applies only on a road test or a simulated one.</p>
           </div>
         </li>
         <li data-y="1962">
           <div class="dd"><b>1962</b><span>47th Conference</span></div>
           <div class="dt">
             <p>Rental-car odometers come before the Conference. The chief engineer of a speedometer maker&rsquo;s instrument division tells it that his industry gears them high: &ldquo;we have chosen to go to the side of overregistration &mdash; +5 percent to &minus;1 percent&rdquo;. A weights and measures official from Miami answers: &ldquo;On taximeters, we do not allow a tolerance on overregistration and it is surprising how accurately they can adjust these devices on the side of underregistration.&rdquo;</p>
-            <p>The executive secretary gives the reason for the lean, the only one on record: &ldquo;It was the consensus of weights and measures officials in the very beginning that, since the customer gets none of these breaks, the tolerance should be on the side of underregistration only, except in the case of worn tires.&rdquo; The breaks he means: nearly everything that goes wrong with a wheel-driven meter makes it read high, and the passenger pays &ldquo;per money drop&rdquo;, in advance.</p>
+            <p>The executive secretary gives the reason for the lean: &ldquo;It was the consensus of weights and measures officials in the very beginning that, since the customer gets none of these breaks, the tolerance should be on the side of underregistration only, except in the case of worn tires.&rdquo; The breaks he means: nearly everything that goes wrong with a wheel-driven meter makes it read high, and the passenger pays &ldquo;per money drop&rdquo;, in advance.</p>
             <p class="small">He adds that &ldquo;both taximeter manufacturers and users have been given the opportunity to participate&rdquo;. The record of that year shows no maker of taximeters or cab owner arguing for a different edge.</p>
           </div>
         </li>
         <li data-y="1963">
           <div class="dd"><b>1963</b><span>48th Conference</span></div>
           <div class="dt">
-            <p>The Committee on Specifications and Tolerances keeps the taximeter window, and says why: &ldquo;the passenger is precharged for the first increment of travel before he actually travels at all. The Committee is convinced that the present tolerances for taximeters are fair, practical, and equitable to all concerned&rdquo;.</p>
-            <p>For odometers it proposes 4% under and 2% over, a wider band than the carmakers had asked for, because the Bureau&rsquo;s own tests found that &ldquo;a spread of 6 percent is necessary&rdquo;. The Automobile Manufacturers Association writes to ask that &ldquo;no final action on odometer tolerances be taken at this conference&rdquo;. A motion to delay loses by voice vote, and the 4&nbsp;under, 2&nbsp;over is adopted by voice vote.</p>
+            <p>The Committee on Specifications and Tolerances keeps the taximeter window, and gives two reasons. &ldquo;Practically all factors that operate to influence the registration of an odometer or taximeter tend to cause errors of overregistration.&rdquo; And &ldquo;the passenger is precharged for the first increment of travel before he actually travels at all. The Committee is convinced that the present tolerances for taximeters are fair, practical, and equitable to all concerned&rdquo;.</p>
+            <p>For odometers it proposes 4% under and 2% over. That is a 6% band. The carmakers had said that &ldquo;a spread of 5 percent would be sufficient&rdquo;, and had no view on how to split it; the Bureau&rsquo;s own tests found that &ldquo;a spread of 6 percent is necessary&rdquo;. The band still leans the renter&rsquo;s way, less than the taximeter&rsquo;s does, on the principle that a device gets &ldquo;a larger tolerance on underregistration than is allowed on overregistration&rdquo;, as in seven other codes it names. The Automobile Manufacturers Association writes to ask that &ldquo;no final action on odometer tolerances be taken at this conference&rdquo;. A motion to delay loses by voice vote, and the 4&nbsp;under, 2&nbsp;over is adopted by voice vote.</p>
           </div>
         </li>
         <li data-y="1964">
@@ -123,7 +134,7 @@
           <div class="dd"><b>1965</b><span>50th Conference; Handbook 44, 3rd edition</span></div>
           <div class="dt">
             <p>The Conference adopts a rewritten handbook, code by code. Taximeters is one of the codes &ldquo;adopted by the Conference by voice vote, without substantive discussion&rdquo;. The edition issued that October reads: &ldquo;ON OVERREGISTRATION: 1 percent of the interval under test.&rdquo; The worn-tire condition is gone: the 1% now applies to every cab.</p>
-            <p class="small">I found no argument for the change in the 1964 or the 1965 report. The committee&rsquo;s draft of the rewrite was circulated separately and is not read here, so the argument, if there was one, may be there.</p>
+            <p class="small">Neither the 1964 nor the 1965 report, searched for the code&rsquo;s terms, holds an argument for the change. The committee&rsquo;s draft of the rewrite was circulated separately and is not read here, so the argument, if there was one, may be there.</p>
           </div>
         </li>
         <li data-y="2017">
