@@ -339,3 +339,11 @@ button:disabled:hover { background: var(--paper); }
 .flag:empty { display: none; }
 .flag.on { color: var(--pen); border-color: var(--pen); }
 @media (max-width: 720px) { .stepper { grid-template-columns: 1fr 1fr; } .stepper .mid { grid-column: 1 / -1; grid-row: 1; } }
+
+/* The needle and the camera (Entry 007) */
+select { font: inherit; font-size: 16px; padding: 6px 8px; margin-top: 6px; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); width: 100%; }
+.track .fault.off { opacity: 0.35; }
+.edgetab th { font-size: 11px; }
+.edgetab th[colspan] { text-align: center; border-bottom: 1px solid var(--hair); }
+.edgetab td.num { text-align: right; }
+@media (max-width: 720px) { .edgetab { font-size: 12px; } .edgetab th, .edgetab td { padding: 6px 3px; } .edgetab th { font-size: 9.5px; } }
