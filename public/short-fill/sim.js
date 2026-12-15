@@ -65,50 +65,24 @@ function showControls() {
     '<span class="pen mono">' + Math.abs(give).toFixed(1) + " g</span> per jar, on average.";
 }
 
-// Strip chart of one sample.
-const X0 = 425, X1 = 470, W = 600;
-const xs = (w) => 20 + ((Math.min(Math.max(w, X0), X1) - X0) / (X1 - X0)) * (W - 40);
+// Strip chart of one sample, on the register's shared figure (/figure.js).
+const X0 = 425, X1 = 470;
 
 function drawStrip(jars, r) {
-  const svg = $("strip");
-  svg.replaceChildren();
-  const css = getComputedStyle(document.documentElement);
-  const ink = css.getPropertyValue("--ink").trim();
-  const hair = css.getPropertyValue("--hair").trim();
-  const pen = css.getPropertyValue("--pen").trim();
-  const stamp = css.getPropertyValue("--stamp").trim();
-
-  svg.append(el("line", { x1: 20, x2: W - 20, y1: 120, y2: 120, stroke: ink }));
-  for (let g = X0; g <= X1; g += 5) {
-    svg.append(el("line", { x1: xs(g), x2: xs(g), y1: 120, y2: 126, stroke: ink }));
-    svg.append(el("text", { x: xs(g), y: 142, "text-anchor": "middle" }, String(g)));
+  const ticks = [];
+  for (let g = X0; g <= X1; g += 5) ticks.push({ v: g, label: String(g) });
+  const spec = {
+    lo: X0, hi: X1, height: 92, ticks, unit: "grams", r: 5,
+    bands: [{ from: X0, to: LOW }],
+    edges: [{ at: LOW, label: "434.1 MAV", anchor: "end" }],
+    nominal: { at: LABEL, label: "454 label", anchor: "start" },
+  };
+  if (jars) {
+    if (r.avgErr < 0) spec.spans = [{ from: LABEL - r.sel, to: LABEL }];
+    spec.marks = [{ at: r.mean, label: "avg" }];
+    spec.dots = jars.map((w) => ({ v: w, bad: LABEL - w > MAV }));
   }
-  svg.append(el("text", { x: 20, y: 162 }, "grams"));
-
-  // Rules
-  svg.append(el("rect", { x: 20, y: 18, width: xs(LOW) - 20, height: 102, fill: stamp, opacity: 0.08 }));
-  svg.append(el("line", { x1: xs(LOW), x2: xs(LOW), y1: 14, y2: 120, stroke: stamp, "stroke-dasharray": "4 3" }));
-  svg.append(el("text", { x: xs(LOW) - 4, y: 12, "text-anchor": "end", style: "fill:" + stamp }, "434.1 MAV"));
-  svg.append(el("line", { x1: xs(LABEL), x2: xs(LABEL), y1: 14, y2: 120, stroke: ink, "stroke-width": 2 }));
-  svg.append(el("text", { x: xs(LABEL) + 4, y: 12 }, "454 label"));
-
-  if (!jars) return;
-
-  // Error limit band below the label, and the sample average.
-  if (r.avgErr < 0) {
-    svg.append(el("rect", { x: xs(LABEL - r.sel), y: 104, width: xs(LABEL) - xs(LABEL - r.sel), height: 8, fill: hair }));
-  }
-  svg.append(el("line", { x1: xs(r.mean), x2: xs(r.mean), y1: 96, y2: 148, stroke: pen, "stroke-width": 3 }));
-  svg.append(el("text", { x: xs(r.mean), y: 160, "text-anchor": "middle", style: "fill:" + pen }, "avg"));
-
-  const sorted = jars.map((w, i) => ({ w, i })).sort((a, b) => a.w - b.w);
-  sorted.forEach(({ w }, k) => {
-    const bad = LABEL - w > MAV;
-    svg.append(el("circle", {
-      cx: xs(w), cy: 30 + (k % 6) * 11, r: 5,
-      fill: bad ? stamp : "none", stroke: bad ? stamp : pen, "stroke-width": 2,
-    }));
-  });
+  UE.line($("strip"), spec);
 }
 
 function showResult(r) {

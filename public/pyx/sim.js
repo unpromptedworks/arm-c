@@ -76,44 +76,24 @@ function showControls() {
 }
 
 // Strip: every coin's variation, stacked where they crowd, with the remedy band.
-const LO = -150, HI = 100, W = 600;
-const xs = (d) => 20 + ((Math.min(Math.max(d, LO), HI) - LO) / (HI - LO)) * (W - 40);
+const LO = -150, HI = 100;
 
 function drawStrip(v, r) {
-  const svg = $("strip");
-  svg.replaceChildren();
-  const c = colors();
   const { limit } = state();
-  const base = 150;
-  svg.append(el("rect", { x: xs(LO), y: 24, width: xs(-REM) - xs(LO), height: base - 24, fill: c.stamp, opacity: 0.08 }));
-  svg.append(el("rect", { x: xs(REM), y: 24, width: xs(HI) - xs(REM), height: base - 24, fill: c.stamp, opacity: 0.08 }));
-  svg.append(el("line", { x1: 20, x2: W - 20, y1: base, y2: base, stroke: c.ink }));
-  for (let g = LO; g <= HI; g += 10) {
-    svg.append(el("line", { x1: xs(g), x2: xs(g), y1: base, y2: base + (g % 50 ? 4 : 7), stroke: c.ink }));
-    if (g % 50 === 0) svg.append(el("text", { x: xs(g), y: base + 20, "text-anchor": "middle" }, g > 0 ? "+" + g : String(g).replace("-", "−")));
+  const ticks = [];
+  for (let g = LO; g <= HI; g += 10) ticks.push({ v: g, minor: g % 50 !== 0, label: g % 50 === 0 ? (g > 0 ? "+" + g : String(g).replace("-", "−")) : null });
+  const spec = {
+    lo: LO, hi: HI, height: 120, ticks, unit: "mg from 11.31036 g", r: 3,
+    bands: [{ from: LO, to: -REM }, { from: REM, to: HI }],
+    edges: [{ at: -REM, label: "remedy −64.6", anchor: "end" }, { at: REM, label: "+64.6", anchor: "start" }],
+    nominal: { at: 0, dash: true },
+    spans: [{ from: -limit, to: limit, edge: true }],
+  };
+  if (v) {
+    spec.dots = v.map((d) => ({ v: d, bad: Math.abs(d) > REM }));
+    spec.marks = [{ at: r.avg, label: "avg" }];
   }
-  svg.append(el("text", { x: W - 20, y: base + 38, "text-anchor": "end" }, "mg from 11.31036 g"));
-  for (const e of [-REM, REM]) svg.append(el("line", { x1: xs(e), x2: xs(e), y1: 20, y2: base, stroke: c.stamp, "stroke-width": 2 }));
-  svg.append(el("text", { x: xs(-REM) - 4, y: 16, "text-anchor": "end", style: "fill:" + c.stamp }, "remedy −64.6"));
-  svg.append(el("text", { x: xs(REM) + 4, y: 16, style: "fill:" + c.stamp }, "+64.6"));
-  svg.append(el("line", { x1: xs(0), x2: xs(0), y1: 20, y2: base, stroke: c.ink, "stroke-dasharray": "2 3" }));
-  // The average's permitted band, under the axis.
-  svg.append(el("rect", { x: xs(-limit), y: base - 5, width: xs(limit) - xs(-limit), height: 10, fill: "none", stroke: c.stamp, "stroke-width": 1.5 }));
-  if (!v) return;
-  const bins = new Map();
-  for (const d of [...v].sort((a, b) => a - b)) {
-    const b = Math.round(xs(d) / 7);
-    const k = bins.get(b) || 0;
-    bins.set(b, k + 1);
-    const hot = Math.abs(d) > REM;
-    svg.append(el("circle", {
-      cx: (b * 7).toFixed(1), cy: base - 12 - (k % 16) * 7, r: 3,
-      fill: hot ? c.stamp : "none", stroke: hot ? c.stamp : c.pen, "stroke-width": 1.5,
-    }));
-  }
-  const ax = xs(r.avg);
-  svg.append(el("line", { x1: ax, x2: ax, y1: base - 14, y2: base + 10, stroke: c.pen, "stroke-width": 4 }));
-  svg.append(el("text", { x: ax, y: base + 38, "text-anchor": "middle", style: "fill:" + c.pen + ";font-weight:700" }, "avg"));
+  UE.line($("strip"), spec);
 }
 
 function showResult(r) {

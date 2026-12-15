@@ -110,33 +110,22 @@ function drawPieces(counts, r) {
   }
 }
 
-// Number line of the six counts, with both limits.
-const X1 = 150, W = 600;
-const xs = (n) => 20 + (Math.min(Math.max(n, 0), X1) / X1) * (W - 40);
+// Number line of the six counts, with both limits, on the shared figure.
+const X1 = 150;
 
 function drawStrip(counts, r) {
-  const svg = $("strip");
-  svg.replaceChildren();
-  const c = colors();
-  const base = 64;
-  svg.append(el("line", { x1: 20, x2: W - 20, y1: base, y2: base, stroke: c.ink }));
-  for (let g = 0; g <= X1; g += 10) {
-    svg.append(el("line", { x1: xs(g), x2: xs(g), y1: base, y2: base + (g % 50 ? 4 : 7), stroke: c.ink }));
-    if (g % 30 === 0) svg.append(el("text", { x: xs(g), y: base + 20, "text-anchor": "middle" }, String(g)));
+  const ticks = [];
+  for (let g = 0; g <= X1; g += 10) ticks.push({ v: g, minor: g % 50 !== 0, label: g % 30 === 0 ? String(g) : null });
+  const spec = {
+    lo: 0, hi: X1, height: 50, ticks, unit: "fragments per 100 g", r: 5,
+    bands: [{ from: ONE_LIMIT, to: X1 }],
+    edges: [{ at: AVG_LIMIT, label: "60 average", anchor: "end" }, { at: ONE_LIMIT, label: "90 any one", dash: true, anchor: "start" }],
+  };
+  if (counts) {
+    spec.dots = counts.map((n) => ({ v: n, bad: n >= ONE_LIMIT }));
+    spec.marks = [{ at: r.avg, label: "avg" }];
   }
-  svg.append(el("text", { x: W - 20, y: base + 36, "text-anchor": "end" }, "fragments per 100 g"));
-  svg.append(el("rect", { x: xs(ONE_LIMIT), y: 14, width: xs(X1) - xs(ONE_LIMIT), height: base - 14, fill: c.stamp, opacity: 0.08 }));
-  svg.append(el("line", { x1: xs(AVG_LIMIT), x2: xs(AVG_LIMIT), y1: 10, y2: base, stroke: c.stamp, "stroke-width": 2 }));
-  svg.append(el("text", { x: xs(AVG_LIMIT) - 4, y: 10, "text-anchor": "end", style: "fill:" + c.stamp }, "60 average"));
-  svg.append(el("line", { x1: xs(ONE_LIMIT), x2: xs(ONE_LIMIT), y1: 10, y2: base, stroke: c.stamp, "stroke-dasharray": "4 3" }));
-  svg.append(el("text", { x: xs(ONE_LIMIT) + 4, y: 10, style: "fill:" + c.stamp }, "90 any one"));
-  if (!counts) return;
-  [...counts].sort((a, b) => a - b).forEach((n, k) => {
-    const hot = n >= ONE_LIMIT;
-    svg.append(el("circle", { cx: xs(n), cy: 22 + (k % 3) * 12, r: 5, fill: hot ? c.stamp : "none", stroke: hot ? c.stamp : c.pen, "stroke-width": 2 }));
-  });
-  svg.append(el("line", { x1: xs(r.avg), x2: xs(r.avg), y1: base - 10, y2: base + 8, stroke: c.pen, "stroke-width": 3 }));
-  svg.append(el("text", { x: xs(r.avg), y: base + 36, "text-anchor": "middle", style: "fill:" + c.pen }, "avg"));
+  UE.line($("strip"), spec);
 }
 
 function showResult(r) {
