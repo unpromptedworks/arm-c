@@ -76,50 +76,28 @@ function showControls() {
   $("manyOut").textContent = "";
 }
 
-// Strip: registered distance on the measured mile.
-const LO = 0.92, HI = 1.03, W = 600, BASE = 150;
-const xs = (mi) => 20 + ((Math.min(Math.max(mi, LO), HI) - LO) / (HI - LO)) * (W - 40);
+// Strip: registered distance on the measured mile, on the shared figure.
+const LO = 0.92, HI = 1.03;
 
 function drawStrip(errs) {
-  const svg = $("taxistrip");
-  svg.replaceChildren();
-  const c = colors();
   const { lo, hi } = state();
   const a = 1 + lo / 100, b = 1 + hi / 100;
-  svg.append(el("rect", { x: xs(LO), y: 26, width: xs(a) - xs(LO), height: BASE - 26, fill: c.stamp, opacity: 0.08 }));
-  svg.append(el("rect", { x: xs(b), y: 26, width: xs(HI) - xs(b), height: BASE - 26, fill: c.stamp, opacity: 0.08 }));
-  svg.append(el("line", { x1: 20, x2: W - 20, y1: BASE, y2: BASE, stroke: c.ink }));
+  const ticks = [];
   for (let k = 0; k <= 11; k++) {
     const g = LO + k * 0.01;
-    const major = k % 2 === 0;
-    svg.append(el("line", { x1: xs(g), x2: xs(g), y1: BASE, y2: BASE + (major ? 7 : 4), stroke: c.ink }));
-    if (k % 4 === 0) svg.append(el("text", { x: xs(g), y: BASE + 24, "text-anchor": k ? "middle" : "start" }, g.toFixed(2)));
+    ticks.push({ v: g, minor: k % 2 !== 0, label: k % 4 === 0 ? g.toFixed(2) : null });
   }
-  svg.append(el("text", { x: W - 20, y: BASE + 50, "text-anchor": "end" }, "miles registered"));
-  for (const e of [a, b]) svg.append(el("line", { x1: xs(e), x2: xs(e), y1: 22, y2: BASE, stroke: c.stamp, "stroke-width": 2 }));
-  svg.append(el("text", { x: xs(a) + 4, y: 18, style: "fill:" + c.stamp }, "short " + pct(lo)));
-  svg.append(el("text", { x: xs(b) + 4, y: 18, style: "fill:" + c.stamp }, "long " + pct(hi, hi % 1 ? 2 : 0)));
-  svg.append(el("line", { x1: xs(1), x2: xs(1), y1: 22, y2: BASE, stroke: c.ink, "stroke-dasharray": "2 3" }));
-  if (!errs) return;
-  const one = errs.length === 1;
-  const step = one ? 14 : 5;
-  const counts = new Map();
-  for (const e of errs) { const bin = Math.round(xs(1 + e / 100) / step); counts.set(bin, (counts.get(bin) || 0) + 1); }
-  const tallest = Math.max(...counts.values());
-  const room = BASE - 30;
-  const pitch = one ? 13 : Math.min(5.4, room / tallest);
-  const r = one ? 6 : Math.max(0.8, Math.min(2.2, pitch / 2 - 0.3));
-  const bins = new Map();
-  for (const e of errs) {
-    const bin = Math.round(xs(1 + e / 100) / step);
-    const k = bins.get(bin) || 0;
-    bins.set(bin, k + 1);
-    const bad = e < lo || e > hi;
-    svg.append(el("circle", {
-      cx: (bin * step).toFixed(1), cy: (BASE - r - 4 - k * pitch).toFixed(1), r: r.toFixed(2),
-      fill: bad ? c.stamp : "none", stroke: bad ? c.stamp : c.pen, "stroke-width": one ? 1.5 : Math.min(1.2, r * 0.6),
-    }));
+  const spec = {
+    lo: LO, hi: HI, height: 150, ticks, unit: "miles registered",
+    bands: [{ from: LO, to: a }, { from: b, to: HI }],
+    edges: [{ at: a, label: "short " + pct(lo), anchor: "start" }, { at: b, label: "long " + pct(hi, hi % 1 ? 2 : 0), anchor: "start" }],
+    nominal: { at: 1, dash: true },
+  };
+  if (errs) {
+    spec.r = errs.length === 1 ? 6 : 2.5;
+    spec.dots = errs.map((e) => ({ v: 1 + e / 100, bad: e < lo || e > hi }));
   }
+  UE.line($("taxistrip"), spec);
 }
 
 function showOne(e) {

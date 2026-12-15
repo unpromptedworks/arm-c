@@ -223,7 +223,6 @@ ol.sources li { margin-bottom: 6px; max-width: 60em; }
   .register:not(.ledger):not(.whomtab) th:nth-child(4), .register:not(.ledger):not(.whomtab) td:nth-child(4) { display: none; }
   .register td.num { white-space: normal; }
   table { font-size: 14px; }
-  #strip text { font-size: 17px; }
   #map text { font-size: 19px; }
   #pieces text { font-size: 22px; }
   #map.tight text { font-size: 24px; }
@@ -266,7 +265,7 @@ h2.next { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--hair)
 .times th:not(:first-child), .times td.num { text-align: right; }
 .times tr.this td { background: var(--tint); }
 @media (max-width: 720px) { .times td.num { white-space: normal; } }
-@media (max-width: 720px) { #fleet text { font-size: 22px; } #taxistrip text { font-size: 22px; } }
+@media (max-width: 720px) { #fleet text { font-size: 22px; } }
 
 /* Whom it forgives (Form UE-3): windows drawn on one percent axis.
    HTML bars rather than SVG, so labels keep their size on phones. */
@@ -347,3 +346,38 @@ select { font: inherit; font-size: 16px; padding: 6px 8px; margin-top: 6px; bord
 .edgetab th[colspan] { text-align: center; border-bottom: 1px solid var(--hair); }
 .edgetab td.num { text-align: right; }
 @media (max-width: 720px) { .edgetab { font-size: 12px; } .edgetab th, .edgetab td { padding: 6px 3px; } .edgetab th { font-size: 9.5px; } }
+
+/* The register's one figure (public/figure.js): nominal line, permitted
+   edges, forbidden zones, sample, average. HTML, so labels keep their size. */
+.nl { position: relative; margin: 6px 0 4px; font: 12px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.nl i { position: absolute; display: block; }
+.nl-top { position: relative; height: 19px; }
+.nl-tl { position: absolute; white-space: nowrap; padding: 0 4px; }
+.nl-tl.end { transform: translateX(-100%); }
+.nl-tl.middle { transform: translateX(-50%); }
+.nl-tl.r { color: var(--stamp); }
+.nl-tl.k { color: var(--ink); }
+.nl-field { position: relative; }
+.nl-band { top: 0; bottom: 0; background: var(--stamp); opacity: 0.08; }
+.nl-band.strong { opacity: 0.18; }
+.nl-nom, .nl-edge { top: -4px; bottom: 0; width: 0; border-left: 2px solid var(--ink); margin-left: -1px; }
+.nl-edge { border-left-color: var(--stamp); }
+.nl-nom.dash, .nl-edge.dash { border-left-style: dashed; border-left-width: 1.5px; }
+.nl-span { bottom: 0; height: 8px; background: var(--hair); }
+.nl-dot { border-radius: 50%; border: 2px solid var(--pen); background: transparent; }
+.nl-dot.fill { background: var(--pen); }
+.nl-dot.bad { border-color: var(--stamp); background: var(--stamp); }
+.nl-dot.thin { border-width: 1px; }
+.nl-mark { bottom: -12px; height: 34px; width: 4px; margin-left: -2px; background: var(--pen); }
+.nl-axis { position: relative; height: 8px; border-top: 1px solid var(--ink); }
+.nl-axis i { top: 0; height: 7px; width: 1px; background: var(--ink); }
+.nl-axis i.minor { height: 4px; }
+.nl-ticks { position: relative; height: 18px; margin-top: 2px; color: var(--muted); }
+.nl-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.nl-ticks span.start { transform: none; }
+.nl-ticks span.end { transform: translateX(-100%); }
+.nl-low { position: relative; height: 18px; color: var(--muted); }
+.nl-low span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.nl-low span.pen { color: var(--pen); font-weight: 700; }
+.nl-low .nl-unit { right: 0; transform: none; }
+.nl-span.edge { height: 10px; bottom: -5px; background: transparent; border: 1.5px solid var(--stamp); }

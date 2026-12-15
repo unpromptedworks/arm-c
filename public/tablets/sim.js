@@ -96,47 +96,20 @@ function showControls() {
   $("manyOut").textContent = "";
 }
 
-// Strip: 70 to 130 percent of label. First ten on the upper row, next twenty below.
+// Strip: 70 to 130 percent of label, on the shared figure. First ten on the
+// upper lane (filled), the next twenty on the lower.
 function drawStrip(x) {
-  const c = colors();
-  const H = 190;
-  const W = canvas("strip", H);
-  const svg = $("strip");
-  const L = 14, R = W - 14;
-  const xs = (v) => L + ((Math.min(Math.max(v, 70), 130) - 70) / 60) * (R - L);
-  const row1 = 52, row2 = 112, base = 140;
-  const band = (a, b, op) => svg.append(el("rect", { x: xs(a), y: 26, width: xs(b) - xs(a), height: base - 26, fill: c.stamp, opacity: op }));
-  band(70, 75, 0.16); band(125, 130, 0.16); band(75, 85, 0.07); band(115, 125, 0.07);
-  svg.append(el("line", { x1: L, x2: R, y1: base, y2: base, stroke: c.ink }));
-  const narrow = W < 460;
-  for (let g = 70; g <= 130; g += 5) {
-    const major = g % 15 === 10 || g === 100 || g === 70 || g === 130;
-    svg.append(el("line", { x1: xs(g), x2: xs(g), y1: base, y2: base + (g % 10 ? 4 : 7), stroke: c.ink }));
-    if ([75, 85, 100, 115, 125].includes(g) || (!narrow && (g === 70 || g === 130)))
-      svg.append(el("text", { x: xs(g), y: base + 20, "text-anchor": "middle" }, String(g)));
-    void major;
-  }
-  svg.append(el("text", { x: R, y: base + 40, "text-anchor": "end" }, "% of label claim"));
-  for (const e of [85, 115]) svg.append(el("line", { x1: xs(e), x2: xs(e), y1: 22, y2: base, stroke: c.stamp, "stroke-width": 2 }));
-  for (const e of [75, 125]) svg.append(el("line", { x1: xs(e), x2: xs(e), y1: 22, y2: base, stroke: c.stamp, "stroke-width": 1, "stroke-dasharray": "3 3" }));
-  svg.append(el("line", { x1: xs(100), x2: xs(100), y1: 22, y2: base, stroke: c.ink, "stroke-dasharray": "2 3" }));
-  svg.append(el("text", { x: xs(100), y: 16, "text-anchor": "middle", style: "fill:" + c.ink }, "label"));
-  if (!x) return;
-  const place = (vals, y0, filled) => {
-    const bins = new Map();
-    for (const v of [...vals].sort((a, b) => a - b)) {
-      const b = Math.round(xs(v) / 8);
-      const k = bins.get(b) || 0;
-      bins.set(b, k + 1);
-      const stray = v < 85 || v > 115;
-      svg.append(el("circle", {
-        cx: (b * 8).toFixed(1), cy: y0 + (k % 3) * 8 - 8, r: 3.4,
-        fill: stray ? c.stamp : filled ? c.pen : "none", stroke: stray ? c.stamp : c.pen, "stroke-width": 1.5,
-      }));
-    }
+  const ticks = [];
+  for (let g = 70; g <= 130; g += 5)
+    ticks.push({ v: g, minor: g % 10 !== 0, label: [70, 75, 85, 100, 115, 125, 130].includes(g) ? String(g) : null });
+  const spec = {
+    lo: 70, hi: 130, height: 118, lanes: 2, ticks, unit: "% of label claim", r: 4,
+    bands: [{ from: 70, to: 75, strong: true }, { from: 125, to: 130, strong: true }, { from: 75, to: 85 }, { from: 115, to: 125 }],
+    edges: [{ at: 85, label: "85", anchor: "end" }, { at: 115, label: "115", anchor: "start" }, { at: 75, dash: true }, { at: 125, dash: true }],
+    nominal: { at: 100, label: "label", dash: true, anchor: "middle" },
   };
-  place(x.slice(0, 10), row1, true);
-  place(x.slice(10), row2, false);
+  if (x) spec.dots = x.map((v, i) => ({ v, lane: i < 10 ? 0 : 1, filled: i < 10, bad: v < 85 || v > 115 }));
+  UE.line($("strip"), spec);
 }
 
 const n1 = (v) => v.toFixed(1);
@@ -250,7 +223,7 @@ function refresh() {
 for (const id of ["aim", "sd"]) $(id).addEventListener("input", refresh);
 $("one").addEventListener("click", sampleOne);
 $("many").addEventListener("click", sampleMany);
-const redraw = () => { drawEdge(); drawStrip(last); };
+const redraw = () => { drawEdge(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
 let rt = 0;
 addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redraw, 120); });
