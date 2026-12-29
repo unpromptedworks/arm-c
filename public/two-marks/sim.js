@@ -95,58 +95,27 @@ function showControls() {
     '<span class="pen mono">' + Math.abs(give).toFixed(1) + " g</span> per jar, on average.";
 }
 
-// One strip per rule: 420 to 470 g.
+// One strip per rule, on the register's shared figure (/figure.js): 420 to 470 g.
 const X0 = 420, X1 = 470;
 
 function drawStrip(id, jars, r, rule) {
-  const c = colors();
-  const H = rule === "us" ? 124 : 150;
-  const W = canvas(id, H);
-  const svg = $(id);
-  const L = 12, R = W - 12;
-  const xs = (w) => L + ((Math.min(Math.max(w, X0), X1) - X0) / (X1 - X0)) * (R - L);
-  const base = H - 34;
-  const step = W < 460 ? 10 : 5;
-
-  svg.append(el("line", { x1: L, x2: R, y1: base, y2: base, stroke: c.ink }));
-  for (let g = X0; g <= X1; g += step) {
-    svg.append(el("line", { x1: xs(g), x2: xs(g), y1: base, y2: base + 5, stroke: c.ink }));
-    svg.append(el("text", { x: xs(g), y: base + 19, "text-anchor": g === X0 ? "start" : g === X1 ? "end" : "middle" }, String(g)));
+  const ticks = [];
+  for (let g = X0; g <= X1; g += 5) ticks.push({ v: g, label: g % 10 ? null : String(g), minor: g % 10 !== 0 });
+  const us = rule === "us";
+  const spec = {
+    lo: X0, hi: X1, height: 96, ticks, unit: "grams", r: us ? 5 : 4,
+    bands: us ? [{ from: X0, to: US_LOW }] : [{ from: X0, to: T2, strong: true }, { from: T2, to: T1 }],
+    edges: us ? [{ at: US_LOW, label: "MAV " + US_LOW, anchor: "end" }]
+      : [{ at: T2, label: "T2 " + T2, anchor: "end" }, { at: T1, label: "T1 " + T1, anchor: "start", dash: true }],
+    nominal: { at: LABEL, label: "454 label", anchor: "start" },
+  };
+  if (jars) {
+    if (r.mean < LABEL) spec.spans = [{ from: r.limit, to: LABEL }];
+    spec.marks = [{ at: r.mean, label: "avg" }];
+    const line = us ? US_LOW : T1;
+    spec.dots = jars.map((w, i) => ({ v: w, bad: w < line, filled: !us && i < EU.nMean }));
   }
-
-  const edges = rule === "us"
-    ? [[US_LOW, "MAV " + US_LOW, 1]]
-    : [[T1, "T1 " + T1, 1], [T2, "T2 " + T2, 2]];
-  edges.forEach(([v, label, k]) => {
-    svg.append(el("rect", { x: L, y: 18, width: xs(v) - L, height: base - 18, fill: c.stamp, opacity: 0.07 }));
-    svg.append(el("line", { x1: xs(v), x2: xs(v), y1: 16, y2: base, stroke: c.stamp, "stroke-dasharray": k === 1 ? "4 3" : "none" }));
-    svg.append(el("text", { x: xs(v) + (k === 2 ? -4 : 4), y: k === 2 ? 26 : 12, "text-anchor": k === 2 ? "end" : "start", style: "fill:" + c.stamp }, label));
-  });
-  svg.append(el("line", { x1: xs(LABEL), x2: xs(LABEL), y1: 16, y2: base, stroke: c.ink, "stroke-width": 2 }));
-  svg.append(el("text", { x: xs(LABEL) + 4, y: 12 }, "454 label"));
-
-  if (!jars) return;
-
-  // The average limit, and the mean sample's average.
-  if (r.mean < LABEL) {
-    svg.append(el("rect", { x: xs(r.limit), y: base - 10, width: Math.max(1, xs(LABEL) - xs(r.limit)), height: 7, fill: c.hair }));
-  }
-  svg.append(el("line", { x1: xs(r.mean), x2: xs(r.mean), y1: base - 16, y2: base + 4, stroke: c.pen, "stroke-width": 3 }));
-  svg.append(el("text", { x: xs(r.mean), y: base + 32, "text-anchor": "middle", style: "fill:" + c.pen }, "avg"));
-
-  const rows = rule === "us" ? 6 : 10;
-  const top = 34, gap = (base - 18 - top) / (rows - 1);
-  const sorted = jars.map((w, i) => ({ w, i })).sort((a, b) => a.w - b.w);
-  sorted.forEach(({ w, i }, k) => {
-    const bad = w < (rule === "us" ? US_LOW : T1);
-    const inMean = rule === "us" || i < EU.nMean;
-    const col = bad ? c.stamp : c.pen;
-    svg.append(el("circle", {
-      cx: xs(w), cy: top + (k % rows) * gap, r: rule === "us" ? 5 : 4,
-      fill: bad ? c.stamp : inMean && rule === "eu" ? c.pen : "none",
-      "fill-opacity": bad ? 1 : 0.35, stroke: col, "stroke-width": 1.6,
-    }));
-  });
+  UE.line($(id), spec);
 }
 
 function showUS(r) {
@@ -283,9 +252,9 @@ $("mu").addEventListener("input", () => { showControls(); paintMaps(); });
 $("sd").addEventListener("input", () => { showControls(); paintMaps(); });
 $("one").addEventListener("click", pullOne);
 $("many").addEventListener("click", pullMany);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paintMaps(); paintSamples(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintMaps);
 let rz = 0;
-addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { paintMaps(); paintSamples(); }, 150); });
+addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(paintMaps, 150); });
 
 showControls();
 pullOne();
