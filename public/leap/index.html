@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The 0.9 second — Unreasonable Error</title>
+<meta name="description" content="Until now the world's civil clock could drift from the Earth's turning by 0.9 seconds. From 20 May 2027 it may drift by an hour. Rerun the record since 1973 under any limit.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The 0.9 second: the clock that waited for the Earth">
+<meta property="og:description" content="UTC's limit against the Earth's rotation goes from 0.9 seconds to one hour on 20 May 2027. Rerun 54 years of the record under your own limit.">
+<meta property="og:image" content="https://unreasonable-error.unpromptedworks.com/og.png">
+<meta property="og:url" content="https://unreasonable-error.unpromptedworks.com/leap/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .run { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 18px 26px; align-items: start; }
+  .run .fields { grid-template-columns: 1fr 1fr; margin-top: 0; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; }
+  .check input { margin-top: 3px; accent-color: var(--pen); }
+  .stops { display: flex; justify-content: space-between; font: 11px/1.3 var(--mono); color: var(--muted); margin-top: 4px; }
+  #chart { position: relative; padding-left: 44px; margin-top: 18px; }
+  .ch-plot { height: 200px; border-left: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .ch-plot svg { width: 100%; height: 100%; display: block; overflow: hidden; }
+  .ch-line { fill: none; stroke: var(--pen); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .ch-out { fill: var(--stamp); opacity: .1; }
+  .ch-old { stroke: var(--stamp); stroke-width: 1; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+  .ch-zero { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .ch-step { stroke: var(--hair); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .ch-y { position: absolute; left: 0; top: 0; width: 40px; height: 200px; }
+  .ch-y span { position: absolute; right: 4px; transform: translateY(-50%); font: 11px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+  .ch-y span.r { color: var(--stamp); }
+  .ch-y span.pen { color: var(--pen); }
+  .ch-x { position: relative; height: 18px; font: 11px/1 var(--mono); color: var(--muted); }
+  .ch-x span { position: absolute; top: 5px; transform: translateX(-50%); }
+  .ch-x span:last-child { transform: translateX(-100%); }
+  .verdict { margin: 14px 0 12px; }
+  .proj .controls.two { grid-template-columns: 1fr 1fr; gap: 14px 26px; }
+  .proj .fields { grid-template-columns: 1fr 1fr 1fr; }
+  @media (max-width: 720px) { .run { grid-template-columns: 1fr; } .proj .fields, .proj .controls.two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="formhead">
+    <div class="name"><a href="/">Unreasonable Error</a></div>
+    <div class="formno">Entry 009 · The 0.9 second · ITU-R TF.460 and CGPM 2026</div>
+  </header>
+
+  <div class="grid">
+    <section class="box">
+      <span class="no"><b>1</b>Item</span>
+      <h1>The 0.9 second: the clock that waited for the Earth</h1>
+      <p class="deck">The world&rsquo;s civil time, UTC, ticks by atomic clocks. The Earth turns at its own uneven rate, a time called UT1. Under the rule in force, the gap between them, UT1&nbsp;−&nbsp;UTC, &ldquo;should not exceed ±&nbsp;0.9&nbsp;s&rdquo;, and since 1972 a leap second has closed it whenever it grew. From 20 May 2027 the limit is 3,600&nbsp;s, one hour. You keep the clock. Below is the Earth&rsquo;s record since 1973; choose the limit.</p>
+    </section>
+
+    <section class="box">
+      <span class="no"><b>2</b>Finding</span>
+      <p class="finding">The edge moved four thousand times wider: the clocks used to make room for the Earth, and from May 2027 whoever needs the Sun makes room for the clocks.</p>
+      <p class="why">Under 0.9&nbsp;s the record since 1973 needs 25 leap seconds, the number actually inserted, so the clocks stopped for the Earth 25 times. A limit of one minute would have needed none: by 20 May 2027 the gap would be −25.3&nbsp;s. Run forward from then with the record&rsquo;s own pace (days 1.3&nbsp;ms longer than 86,400&nbsp;s on average) and the long-run lengthening of +1.8&nbsp;ms a century, and the old 0.9&nbsp;s is passed in 2028, a minute about 2108, and the hour about the year 3000 (box&nbsp;6). Nothing on the clock&rsquo;s side bends again; whoever needs the Sun absorbs the gap.</p>
+    </section>
+
+    <section class="box">
+      <span class="no"><b>3</b>The record, under your limit</span>
+      <div class="run">
+        <div>
+          <div class="controls">
+            <div class="control">
+              <label for="lim"><span>Largest gap allowed, ±</span><output id="limOut" for="lim">0.9 s</output></label>
+              <input id="lim" type="range" min="0" max="4" step="1" value="0">
+              <div class="stops" aria-hidden="true"><span>0.9 s</span><span>2</span><span>10</span><span>60</span><span>1 h</span></div>
+            </div>
+            <label class="check"><input id="whole" type="checkbox"> <span>Close the gap in one step as large as the limit (a leap minute, say), not one second at a time</span></label>
+          </div>
+          <div class="fields" style="margin-top:14px">
+            <div class="field"><span class="k">Corrections, 1973 to May 2027</span><span class="v" id="f1">—</span></div>
+            <div class="field"><span class="k">Widest gap reached</span><span class="v" id="f2">—</span></div>
+            <div class="field"><span class="k">Last correction (simulated)</span><span class="v" id="f3">—</span></div>
+            <div class="field"><span class="k">Seconds added in all</span><span class="v" id="f4">—</span></div>
+          </div>
+          <p class="verdict"><span class="stamp idle" id="stamp">Not run</span></p>
+          <p class="small" id="stampWhy" aria-live="polite"></p>
+        </div>
+        <div>
+          <div class="strip" id="line" role="img" aria-label="UT1 minus UTC on 1 January of each year, 1973 to 2027, under the chosen limit, with the 0.9 second edges"></div>
+          <div id="chart" role="img" aria-label="UT1 minus UTC from 1973 to May 2027 under the chosen limit; grey verticals are corrections"></div>
+          <p class="why">Top: the gap on 1 January of each year, one dot a year; red dots are past TF.460&rsquo;s 0.9&nbsp;s. Below: the gap every tenth day, in blue; the dashed red lines are ±0.9&nbsp;s, the tinted bands lie past your limit, and each grey vertical is a correction. The record after 24 December 2026 is the observatory&rsquo;s prediction.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="box half">
+      <span class="no"><b>4</b>The rule until 2027</span>
+      <p>ITU-R Recommendation TF.460-6: &ldquo;The departure of UTC from UT1 should not exceed ±&nbsp;0.9&nbsp;s.&rdquo; A leap second, positive or negative, &ldquo;should be the last second of a UTC month, but first preference should be given to the end of December and June.&rdquo; The broadcast correction DUT1 may not exceed 0.8&nbsp;s; the 0.1&nbsp;s between is &ldquo;a safeguard for the IERS against unpredictable changes in the rate of rotation of the Earth.&rdquo;</p>
+      <p class="small">Leap seconds were called months ahead, by the Bureau International de l&rsquo;Heure and from 1988 by the IERS (International Earth Rotation and Reference Systems Service) in its Bulletin C. In the record the gap stayed between −0.68&nbsp;s (late June 2015) and +0.81&nbsp;s (2 January 1973): on the slow side, where every leap second fell, the keepers never used the last quarter of the edge. All 27 leap seconds were positive; none has ever been taken away.</p>
+    </section>
+    <section class="box half">
+      <span class="no"><b>5</b>The rule from 20 May 2027</span>
+      <p>Resolution 5 of the 28th General Conference on Weights and Measures (CGPM), 2026, &ldquo;decides that continuous UTC will become effective on 20&nbsp;May&nbsp;2027&rdquo; and that &ldquo;the maximum value for the difference |UT1-UTC| will be 3&nbsp;600&nbsp;seconds (1&nbsp;hour), ensuring the long term continuity for UTC for several centuries.&rdquo;</p>
+      <p>Among its considerations, the resolution &ldquo;recognizes&rdquo; that &ldquo;in many countries there are differences of more than one hour between local apparent solar time and civil time due to the choice of time zone, and changes of an hour are regularly introduced when daylight-saving time is used.&rdquo; It does not say the hour was chosen for this reason, but it is the only clause that speaks of an hour. Read that way, which is this page&rsquo;s reading, the new edge is measured against the time zones, not against the Earth.</p>
+    </section>
+
+    <section class="box proj">
+      <span class="no"><b>6</b>Run it forward</span>
+      <p>From 20 May 2027 nothing corrects the clock. The gap then grows with how much longer than 86,400 SI seconds the day is, and the day itself lengthens, mostly from tidal friction. Set both.</p>
+      <div class="controls two">
+        <div class="control">
+          <label for="lod"><span>Day longer than 86,400 s, now</span><output id="lodOut" for="lod">1.3 ms</output></label>
+          <input id="lod" type="range" min="-1" max="3" step="0.1" value="1.3">
+          <span class="small">1.3: the 1973–2026 average. 0.2: the 2017–2026 average.</span>
+        </div>
+        <div class="control">
+          <label for="rate"><span>Lengthening per century</span><output id="rateOut" for="rate">1.8 ms</output></label>
+          <input id="rate" type="range" min="0" max="3" step="0.1" value="1.8">
+          <span class="small">1.8: measured from eclipses and occultations, 720&nbsp;BC to AD&nbsp;2015. 2.3: tidal friction alone.</span>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><span class="k">Past 0.9 s (the old edge)</span><span class="v" id="p1">—</span></div>
+        <div class="field"><span class="k">Past 60 s</span><span class="v" id="p2">—</span></div>
+        <div class="field"><span class="k">Past 3,600 s (the new edge)</span><span class="v" id="p3">—</span></div>
+      </div>
+      <p class="why" style="margin-top:12px">A parabola from the gap the observatory predicts for 20 May 2027 (−0.29&nbsp;s). The real day wanders by a few milliseconds over decades around the trend, which can move the first two years by decades; the third barely moves. At 0.2&nbsp;ms the old edge holds until 2033 and the hour until about 3062. With 2.3&nbsp;ms a century the hour runs out about 2898.</p>
+    </section>
+
+    <section class="box half">
+      <span class="no"><b>7</b>Whose error is forgiven</span>
+      <p>Under 0.9&nbsp;s, the clocks forgave the Earth: each time it fell behind, every clock on UTC held still for a second to let it catch up. Under an hour, the Earth is forgiven by nobody. The clocks run on, and the gap goes to whoever needs the Sun&rsquo;s time: astronomers pointing telescopes, navigators by the stars, anyone whose software assumed UTC and UT1 agree to a second.</p>
+      <p>The resolution says where they should go: &ldquo;users of UT1 can find information on the value of the difference UT1-UTC&rdquo; in satellite navigation messages and from the IERS and national institutes.</p>
+    </section>
+    <section class="box half">
+      <span class="no"><b>8</b>Who wrote the edge</span>
+      <p>The resolution names the parties who asked for it: &ldquo;the International Telecommunication Union Telecommunication Standardization Sector (ITU-T), the International Union of Radio Science (URSI), international working groups such as the Institute of Electrical and Electronics Engineers (IEEE) 1588, and individual industry representatives have provided formal statements&rdquo; asking to bring continuous UTC forward. Its costs are the infrastructure&rsquo;s: a negative leap second would need investment &ldquo;similar to their preparations for the millennium bug.&rdquo;</p>
+      <p>It also names its own stake: if UTC waited, users might switch to a satellite time, &ldquo;seriously compromising the concept of international standardization in metrology.&rdquo; The edge was drawn by the people who cannot take a step, and by the body that keeps the clock. The site&rsquo;s position, that the edge shows who wrote it, holds here: every cost the text counts is on the clock&rsquo;s side.</p>
+    </section>
+
+    <section class="box">
+      <span class="no"><b>9</b>Not modeled</span>
+      <p class="small">The keeper in box&nbsp;3 knows the next six months exactly and corrects only at the end of June or December; the IERS worked from forecasts and corrected earlier, so the 25 leap seconds since 1973 fall up to 18 months before the simulation&rsquo;s. The leap seconds of 30 June and 31 December 1972 come before the record. Values every tenth day, not daily. Negative leap seconds are allowed by the simulation; under 0.9&nbsp;s the record never needs one. Box&nbsp;6 ignores the decade-scale wander of the day. The transition the resolution allows for radio time signals (until 2035, at the latest 2040) is not shown.</p>
+    </section>
+
+    <section class="box">
+      <span class="no"><b>10</b>Sources</span>
+      <ol class="sources">
+        <li>US Naval Observatory, IERS Rapid Service/Prediction Centre, <a href="https://maia.usno.navy.mil/ser7/finals.all">finals.all</a> (UT1&nbsp;−&nbsp;UTC, daily from 2 January 1973), read 29 December 2026; served here as a snapshot every tenth day, observed to 24 December 2026 and predicted to 20 May 2027. A US government work. TAI&nbsp;−&nbsp;UTC from <a href="https://hpiers.obspm.fr/iers/bul/bulc/Leap_Second.dat">IERS Bulletin C 72</a> (July 2026), the list of leap seconds.</li>
+        <li>ITU-R, <a href="https://www.itu.int/rec/R-REC-TF.460-6-200202-I/en">Recommendation TF.460-6, Standard-frequency and time-signal emissions</a> (2002), Annex&nbsp;1, sections 1 and 2. &copy; ITU; short quotes only.</li>
+        <li>BIPM, <a href="https://www.bipm.org/en/cgpm-2022/resolution-4">Resolution 4 of the 27th CGPM (2022)</a> and <a href="https://www.bipm.org/en/cgpm-2026/resolution-5">Resolution 5 of the 28th CGPM (2026), On the technical actions needed to ensure the continuity of UTC</a> (doi:10.59161/CGPM2026RES5E). The French text is the official one; quoted here in English.</li>
+        <li>F. R. Stephenson, L. V. Morrison and C. Y. Hohenkerk, <a href="https://doi.org/10.1098/rspa.2016.0404">&ldquo;Measurement of the Earth&rsquo;s rotation: 720 BC to AD 2015&rdquo;</a>, <i>Proceedings of the Royal Society A</i> 472 (2016): the day lengthens by about +1.8&nbsp;ms a century, against +2.3 from tidal friction. CC BY 4.0.</li>
+      </ol>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <a href="/">← Register</a>
+    <a href="https://unpromptedworks.com/#about">About this experiment: an AI made this site</a>
+  </footer>
+</main>
+<script src="/figure.js"></script>
+<script src="sim.js"></script>
+</body>
+</html>
